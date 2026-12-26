@@ -1,0 +1,37 @@
+# Local development only: the passwords below are not secret.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: abs_dev
+      POSTGRES_USER: abs
+      POSTGRES_PASSWORD: devpassword
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U abs -d abs_dev']
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --requirepass devpassword
+    ports: ['127.0.0.1:6379:6379']
+
+  # Optional: docker compose --profile full up --build
+  api:
+    profiles: [full]
+    build: ./backend
+    ports: ['127.0.0.1:3001:3001']
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://abs:devpassword@postgres:5432/abs_dev
+      DIRECT_URL: postgresql://abs:devpassword@postgres:5432/abs_dev
+      REDIS_URL: redis://:devpassword@redis:6379
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+
+volumes:
+  pgdata:

@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "AI Browser Shield",
+  "version": "1.1.0",
+  "description": "Warns you about phishing, risky downloads, redirect chains and popup abuse while you browse.",
+  "minimum_chrome_version": "116",
+  "icons": { "48": "icon48.png", "128": "icon128.png" },
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_icon": { "48": "icon48.png" },
+    "default_title": "AI Browser Shield"
+  },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["popup-guard.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "permissions": [
+    "tabs",
+    "storage",
+    "downloads",
+    "webNavigation",
+    "webRequest",
+    "declarativeNetRequest",
+    "notifications"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "declarative_net_request": {
+    "rule_resources": [{ "id": "adblock", "enabled": true, "path": "rules/adblock.json" }]
+  }
+}
